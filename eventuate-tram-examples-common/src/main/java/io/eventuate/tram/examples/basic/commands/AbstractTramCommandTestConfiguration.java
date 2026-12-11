@@ -3,7 +3,7 @@ package io.eventuate.tram.examples.basic.commands;
 import io.eventuate.tram.commands.consumer.CommandDispatcher;
 import io.eventuate.tram.commands.consumer.CommandDispatcherFactory;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 
 @Singleton
 public class AbstractTramCommandTestConfiguration {

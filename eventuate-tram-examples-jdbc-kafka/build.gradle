@@ -1,16 +1,17 @@
 plugins {
     id "io.quarkus" version "${quarkusVersion}"
-    id 'org.kordamp.gradle.jandex' version '0.6.0'
+    id 'org.kordamp.gradle.jandex'
 }
 
 dependencies {
-    testCompile project(":eventuate-tram-examples-common")
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+    testImplementation project(":eventuate-tram-examples-common")
 
-    testCompile "io.eventuate.tram.core:eventuate-tram-quarkus-consumer-kafka:$eventuateTramQuarkusVersion"
+    testImplementation "io.eventuate.tram.core:eventuate-tram-quarkus-consumer-kafka:$eventuateTramQuarkusVersion"
 
-    testCompile "io.quarkus:quarkus-jdbc-mysql"
+    testImplementation "io.quarkus:quarkus-jdbc-mysql"
 
-    testCompile 'io.quarkus:quarkus-junit5'
+    testImplementation 'io.quarkus:quarkus-junit5'
 }
 
 test {

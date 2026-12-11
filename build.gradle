@@ -1,10 +1,13 @@
 buildscript {
     repositories {
-        jcenter()
     }
     dependencies {
-        classpath "com.avast.gradle:gradle-docker-compose-plugin:0.9.2"
+        classpath "com.avast.gradle:gradle-docker-compose-plugin:0.17.7"
     }
+}
+
+plugins {
+    id 'org.kordamp.gradle.jandex' version '2.3.0' apply false
 }
 
 apply plugin: 'docker-compose'
@@ -14,33 +17,41 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: 'java'
-    apply plugin: 'maven'
+    apply plugin: 'java-library'
 
-    sourceCompatibility = 1.8
-    targetCompatibility = 1.8
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
 
     repositories {
         mavenCentral()
-        jcenter()
         eventuateMavenRepoUrl.split(',').each { repoUrl -> maven { url repoUrl } }
     }
 
     dependencies {
-        compile 'io.quarkus:quarkus-core'
-        compile 'io.quarkus.arc:arc'
-        compile 'io.quarkus:quarkus-arc-deployment'
+        api 'io.quarkus:quarkus-core'
+        api 'io.quarkus.arc:arc'
+        api 'io.quarkus:quarkus-arc-deployment'
 
         implementation enforcedPlatform("io.quarkus:quarkus-bom:${quarkusVersion}")
     }
 }
 
 dockerCompose {
-    environment.put "EVENTUATE_COMMON_VERSION", eventuateCommonImageVersion
+    environment.put "EVENTUATE_COMMON_DATABASE_VERSION", eventuateCommonDatabaseImageVersion
+    environment.put "EVENTUATE_COMMON_ZOOKEEPER_VERSION", eventuateCommonZookeeperImageVersion
+    environment.put "EVENTUATE_MESSAGING_KAFKA_IMAGE_VERSION", eventuateMessagingKafkaImageVersion
     environment.put "EVENTUATE_CDC_VERSION", eventuateCdcImageVersion
 
     mysqlbinlog {
         projectName = null
         useComposeFiles = ["docker-compose-mysql-binlog.yml"]
+    }
+}
+subprojects {
+    tasks.withType(Javadoc).configureEach {
+        dependsOn tasks.matching { it.name == 'jandex' }
     }
 }

@@ -3,7 +3,7 @@ package io.eventuate.tram.examples.basic.events;
 import io.eventuate.tram.events.subscriber.DomainEventDispatcher;
 import io.eventuate.tram.events.subscriber.DomainEventDispatcherFactory;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 
 @Singleton
 public class AbstractTramEventTestConfiguration {

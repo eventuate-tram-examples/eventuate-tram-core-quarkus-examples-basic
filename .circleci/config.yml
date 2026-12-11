@@ -1,26 +1,10 @@
-version: 2
-jobs:
-  build:
-    machine: true
-    working_directory: ~/eventuate-tram-core-quarkus-examples-basic
-    steps:
-      - checkout
-      - restore_cache:
-          keys:
-            - eventuate-tram-core-quarkus-examples-basic-{{ checksum "gradle.properties" }}-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}
-            - eventuate-tram-core-quarkus-examples-basic-
-      - run: TERM=dumb ./gradlew testClasses
-      - save_cache:
-          paths:
-            - ~/.gradle
-          key: eventuate-tram-core-quarkus-examples-basic-{{ checksum "gradle.properties" }}-{{ checksum "gradle/wrapper/gradle-wrapper.properties" }}
-      - run: TERM=dumb ./build-and-test-all-mysql-binlog-kafka.sh
-      - run:
-          name: Save test results
-          command: |
-            TERM=dumb ./.circleci/save-containers-and-tests.sh
-          when: always
-      - store_test_results:
-          path: ~/junit
-      - store_artifacts:
-          path: ~/junit
+version: 2.1
+orbs:
+  eventuate-gradle-build-and-test: "eventuate_io/eventuate-gradle-build-and-test@0.2.10"
+workflows:
+  build-and-test:
+    jobs:
+      - eventuate-gradle-build-and-test/build-and-test:
+          java_version_to_install: "17"
+          name: build-and-test-all-mysql-binlog-kafka.sh
+          script: ./build-and-test-all-mysql-binlog-kafka.sh
